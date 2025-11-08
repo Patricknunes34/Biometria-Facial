@@ -1,0 +1,45 @@
+## 🚀 Como Executar o Projeto
+
+Para executar este projeto, você precisará de **um prompt de comando** aonde ele rodara automaticamente Backend (Python) e o Frontend (Vite/JS).
+
+### 1. Pré-requisitos
+
+* Python 3.8 ou superior.
+* Node.js e npm (para rodar o Vite).
+* Um servidor MySQL.
+* Um navegador moderno que suporte a `FaceDetector API` (Ex: **Google Chrome**).
+
+### 2. Configuração do Banco de Dados (MySQL)
+
+1.  Inicie o seu servidor MySQL.
+2.  Abra o arquivo **`Codigo_sql`** .
+3.  Copie e selecione o codigo da parte de criar o banco **CREATE DATABASE IF NOT EXISTS sistema_ambiental;** ate **"Amazônia e Cerrado", "equipe_responsavel": "25 Especialistas"}');**
+    * *Isso irá criar o banco `sistema_ambiental`, criar as 4 tabelas (`Usuario`, `biometria_facial`, `imagens`, `dashboard_data`) e inserir os dados de exemplo.*
+
+### 3. Terminal:
+
+1.  Abra seu primeiro terminal na pasta do projeto.
+2.  Crie e ative um ambiente virtual (recomendado):
+
+3.  Instale todas as dependências do Python:
+    ```bash
+    pip install -r requirements.txt 
+    python -m pip install --upgrade pip
+    npm instal
+    ```
+4.  [cite_start]Abra o arquivo `app.py` [cite: 42-520] [cite_start]e edite as credenciais do `DB_CONFIG` [cite: 80-86] para que correspondam à sua senha do MySQL:
+    ```python
+    DB_CONFIG = {
+        'host': 'localhost',
+        'user': 'root', # <-- Mude aqui
+        'password': 'SUA_SENHA_AQUI', # <-- Mude aqui
+        'database': 'sistema_ambiental',
+    }
+    ```
+5. **Deixe este terminal rodando.** Ele estará servindo a API na porta `http://localhost:5000`.
+
+O Vite fará o seguinte automaticamente (baseado no `vite.config.js` ):
+Iniciará o servidor de frontend na porta `http://localhost:3000`.
+Abrirá o seu navegador automaticamente (`open: true`)[cite: 291].
+[cite_start]Mostrará o link no seu terminal caso a janela não abra.
+Agora o sistema está 100% funcional. [cite_start]O Frontend (na porta 3000) fará chamadas `fetch` para o Backend (na porta 5000).

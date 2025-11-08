@@ -1,0 +1,24 @@
+# === Bibliotecas Python ===
+flask==2.3.3
+flask-cors==4.0.0
+opencv-python==4.8.1.78
+mediapipe==0.10.9
+numpy==1.24.3
+mysql-connector-python==8.0.33
+werkzeug==2.3.8
+pillow==10.3.0
+opencv-contrib-python==4.8.1.78
+face_recognition
+dlib
+
+# === Comandos de Instalação ===
+
+# pip install -r requirements.txt
+
+# Para atualizar seu pip (se for antigo):
+# python -m pip install --upgrade pip
+
+# Para o front-end (JavaScript):
+# npm install
+# npm install concurrently@latest
+# npm run dev
