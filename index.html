@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Login e Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="login-container" class="page-container visible">
+        <div class="background-container">
+            <div class="auth-card">
+                <div class="card-left">
+                    <div class="left-content">
+                        <i class="fa-solid fa-laptop-code"></i>
+                        <p>Autenticação Segura</p>
+                    </div>
+                </div>
+                
+                <div class="card-right">
+                    <div id="statusMessage" class="status-message"></div>
+                    <div id="loadingSpinner" class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+
+                    <!-- Modal de Confirmação de Câmera -->
+                    <div id="cameraPermissionModal" class="modal" role="dialog" aria-labelledby="cameraPermissionTitle">
+                        <div class="modal-content">
+                            <div class="modal-icons">
+                                <i class="fas fa-face-smile face-icon"></i>
+                                <i class="fas fa-lightbulb lightbulb-icon"></i>
+                            </div>
+                            <h3 id="cameraPermissionTitle">Prepare-se para a Captura</h3>
+                            <div class="instructions">
+                                <p><strong>Remova objetos do rosto:</strong> Óculos, chapéus, bone, toca, Mascara ou objetos que obstrua o rosto</p>
+                                <p><strong>Posicione-se bem iluminado:</strong> Use luz natural ou artificial adequada como paredes neutras e lugar com sombra</p>
+                            </div>
+                            <div class="modal-buttons">
+                                <button class="btn primary-btn" onclick="grantCameraPermission()">Continuar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="loginFormSection" class="form-section active">
+                        <h2>Login de Membro</h2>
+                        <form id="emailLoginForm" class="user-form">
+                            <div class="input-group">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="loginEmail" placeholder="E-mail" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="loginPassword" placeholder="Senha" required>
+                            </div>
+                            <button type="button" class="btn primary-btn" onclick="authenticateUserWithEmail()">Login</button>
+                        </form>
+
+                        <div class="separator">ou</div>
+                        <button type="button" class="btn secondary-btn" onclick="showFacialLogin()">
+                            <i class="fa-solid fa-face-flushed"></i> Login Facial
+                        </button>
+
+                        <div class="create-account-link">
+                            <a href="#" onclick="toggleForm('register')">Criar sua Conta &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div id="facialLoginFormSection" class="form-section">
+                        <h2>Autenticação Facial</h2>
+                        <div class="camera-container">
+                            <video id="loginVideo" autoplay muted playsinline></video>
+                            <canvas id="loginCanvas" style="display: none;"></canvas>
+                            <div class="face-guide"></div>
+                            <!-- Feedback para o Login Facial -->
+                            <div id="loginFeedback" class="camera-feedback"></div>
+                        </div>
+                        <button type="button" class="btn primary-btn" onclick="authenticateUser()">Autenticar</button>
+                        <div class="create-account-link">
+                            <a href="#" onclick="toggleForm('login')">Voltar para Login de E-mail</a>
+                        </div>
+                    </div>
+
+                    <div id="registerFormSection" class="form-section">
+                        <h2>Criar sua Conta</h2>
+                        <form id="registerForm" class="user-form cadastro-grid">
+                            <div class="input-group">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" id="nome" placeholder="Nome Completo" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="registerEmail" placeholder="E-mail" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="registerPassword" placeholder="Senha" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="confirmPassword" placeholder="Confirme a Senha" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-solid fa-chart-bar"></i>
+                                <select id="nivelAcesso" required aria-label="Nível de Acesso">
+                                    <option value="">Selecione o Nível de Acesso</option>
+                                    <option value="1">Nível 1 - Informações Gerais</option>
+                                    <option value="2">Nível 2 - Restrito a Diretores</option>
+                                    <option value="3">Nível 3 - Acesso Exclusivo do Ministro</option>
+                                </select>
+                            </div>
+                            <div class="camera-container">
+                                <p>Capture seu rosto para biometria:</p>
+                                <video id="registerVideo" autoplay muted playsinline></video>
+                                <canvas id="registerCanvas" style="display: none;"></canvas>
+                                <div class="face-guide"></div>
+                                <!-- Feedback para o Registro -->
+                                <div id="registerFeedback" class="camera-feedback"></div>
+                            </div>
+                            <button type="button" class="btn primary-btn" onclick="registerUser()">Registrar</button>
+                        </form>
+                        <div class="create-account-link">
+                            <a href="#" onclick="toggleForm('login')">Já tem uma conta? Faça login</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tela de Dashboard -->
+    <div id="dashboard-container" class="page-container">
+        <!-- Dashboard Nível 1 -->
+        <div id="dashboard-level-1" class="dashboard-level-screen">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <i class="fas fa-laptop-code header-icon"></i>
+                    <div class="header-titles">
+                        <h1>Sistema de Monitoramento Ambiental</h1>
+                        <p>Controle de Agrotóxicos e Impactos Ambientais</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-items-group">
+                        <div class="header-item public-access">
+                            <i class="fas fa-unlock-alt"></i>
+                            <div>
+                                <strong>Acesso Público</strong>
+                                <span>Informações gerais disponíveis</span>
+                            </div>
+                        </div>
+                        <div class="header-item user-info">
+                            <i class="fas fa-user-circle"></i>
+                            <div class="user-details">
+                                <strong id="userNameDashboard">Nome do Usuário</strong>
+                                <span><i class="fas fa-id-badge"></i> Nível <span id="userLevelDashboard">1</span> - Técnico</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <section class="dashboard-card-grid">
+                    <!-- Cards serão preenchidos dinamicamente -->
+                </section>
+
+                <section class="dashboard-alert">
+                    <!-- Alerta será preenchido dinamicamente -->
+                </section>
+
+                <section class="monitored-properties-section">
+                    <h2>Propriedades Monitoradas</h2>
+                    <div class="property-grid">
+                        <!-- Propriedades serão preenchidas dinamicamente -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Dashboard Nível 2 -->
+        <div id="dashboard-level-2" class="dashboard-level-screen">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <i class="fas fa-laptop-code header-icon"></i>
+                    <div class="header-titles">
+                        <h1>Painel Diretores</h1>
+                        <p>Relatórios Financeiros e Logísticos</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-items-group">
+                        <div class="header-item restricted-access">
+                            <i class="fas fa-lock"></i>
+                            <div>
+                                <strong>Acesso Restrito</strong>
+                                <span>Informações estratégicas</span>
+                            </div>
+                        </div>
+                        <div class="header-item user-info">
+                            <i class="fas fa-user-circle"></i>
+                            <div class="user-details">
+                                <strong id="userNameDashboard2">Nome do Usuário</strong>
+                                <span><i class="fas fa-id-badge"></i> Nível <span id="userLevelDashboard2">2</span> - Diretor</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <section class="dashboard-card-grid">
+                    <!-- Cards serão preenchidos dinamicamente -->
+                </section>
+
+                <section class="dashboard-alert success-alert">
+                     <!-- Alerta será preenchido dinamicamente (ou removido se não aplicável) -->
+                </section>
+
+                <section class="monitored-properties-section">
+                    <h2>Relatórios Estratégicos</h2>
+                    <div class="property-grid">
+                         <!-- Propriedades/Relatórios serão preenchidos dinamicamente -->
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Dashboard Nível 3 -->
+        <div id="dashboard-level-3" class="dashboard-level-screen">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <i class="fas fa-chart-line header-icon"></i>
+                    <div class="header-titles">
+                        <h1>Painel Executivo</h1>
+                        <p>Análise Estratégica e Conformidade Global</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-items-group">
+                        <div class="header-item executive-access">
+                            <i class="fas fa-lock-open"></i>
+                            <div>
+                                <strong>Acesso Executivo</strong>
+                                <span>Informações Confidenciais</span>
+                            </div>
+                        </div>
+                        <div class="header-item user-info">
+                            <i class="fas fa-user-shield"></i>
+                            <div class="user-details">
+                                <strong id="userNameDashboard3">Nome do Usuário</strong>
+                                <span><i class="fas fa-id-badge"></i> Nível <span id="userLevelDashboard3">3</span> - Executivo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <section class="dashboard-card-grid">
+                    <!-- Cards serão preenchidos dinamicamente -->
+                </section>
+
+                <section class="dashboard-alert success-alert">
+                     <!-- Alerta será preenchido dinamicamente (ou removido se não aplicável) -->
+                </section>
+
+                <section class="monitored-properties-section">
+                    <h2>Relatórios Confidenciais</h2>
+                    <div class="property-grid">
+                         <!-- Propriedades/Relatórios serão preenchidos dinamicamente -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
